@@ -9,7 +9,7 @@ name = "lmod-toolkit"
 requires-python = ">=3.14"
 dependencies = [
   "platformdirs",
-  "requests",
+  "requests>2.34.0",
 ]
 dynamic = [
   "version",
@@ -30,7 +30,6 @@ keywords = [
 ]
 authors = [
   {name = "Andy Loftus", email = "aloftus@illinois.edu"},
-  {name = "Eric Blau", email = "blau@globus.org"},
 ]
 
 [project.urls]
