@@ -10,4 +10,4 @@ OPT="--$CMD"
 
 PYTHON="${INSTALL_DIR}"/.venv/bin/python
 
-$PYTHON -m lmod_toolkit "$OPT"
+$PYTHON -m lmod_toolkit "$OPT" "$@"

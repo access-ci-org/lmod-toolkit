@@ -52,11 +52,11 @@ def mkcfg():
         msg = str( e )
     else:
         msg = dedent( f"""
-            New config file: '{lmtk.config.get_config()}'
+            New config file: '{lmtk.config.get_config_path()}'
             You MUST add at least one valid resource to the config before publishing.
             Next Steps:
-              1. Edit the config file '{lmtk.config.get_config()}'
-              2. Test with: '~/lmod-toolkit/bin/python -m lmod_toolkit --test'
+              1. Edit the config file '{lmtk.config.get_config_path()}'
+              2. Test with: '~/lmod-toolkit/bin/test.sh'
         """).strip( "\n" )
     return( msg )
 

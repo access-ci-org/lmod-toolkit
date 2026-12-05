@@ -31,6 +31,9 @@ GREEN='\033[0;32m'
 RED='\033[0;31m'
 NC='\033[0m'  # No Color
 
+export UV_NO_CACHE=1
+export UV_MANAGED_PYTHON=1
+
 
 err() {
 	echo -e "${RED}✗ ERROR: $*${NC}"
@@ -83,8 +86,6 @@ mk_venv() {
   [[ $DEBUG -eq $YES ]] && set -x
   [[ -d "$VENV" ]] || {
     export UV_PYTHON_INSTALL_DIR="${UV_DIR}"/python
-    export UV_NO_CACHE=1
-    export UV_MANAGED_PYTHON=1
     # allow override python version
     [[ -n "${LMTK_UV_PYTHON}" ]] && UV_PYTHON="${LMTK_UV_PYTHON}"
     export UV_PYTHON
@@ -134,17 +135,29 @@ is_upgrade_allowed() {
 }
 
 
+install_lmod_toolkit_prerelease() {
+  local -a _cli_opts
+  _cli_opts+=(
+    '--index' 'https://test.pypi.org/simple'
+    '--prerelease-package' 'lmod-toolkit=allow'
+    '--no-deps'
+  )
+  is_upgrade_allowed && _cli_opts+=( '--upgrade' )
+  pushd "${INSTALL_DIR}"
+  # Install from test.pypi
+  "${UV}" pip install "${_cli_opts[@]}" \
+    lmod-toolkit"${LMTK_INSTALL_VERSION:+==$LMTK_INSTALL_VERSION}"
+  popd
+}
+
+
 install_lmod_toolkit() {
   [[ $DEBUG -eq $YES ]] && set -x
   local -a _cli_opts
-  is_upgrade_allowed && {
-    _cli_opts+=( '--upgrade' )
-  }
   is_pre_release_allowed && {
-    export UV_INDEX=https://test.pypi.org/simple
-      _cli_opts+=( '--prerelease-package' 'lmod-toolkit=allow' )
+    install_lmod_toolkit_prerelease
   }
-  export UV_DEFAULT_INDEX=https://pypi.org/simple
+  is_upgrade_allowed && _cli_opts+=( '--upgrade' )
   pushd "${INSTALL_DIR}"
   "${UV}" pip install \
     "${_cli_opts[@]}" \

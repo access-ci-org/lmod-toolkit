@@ -1,13 +1,17 @@
 import datetime
+import gzip
 import importlib
 import json
-# import requests
+import logging
+import re
 import time
 
 from pathlib import Path
 from textwrap import dedent
 
 import lmod_toolkit as lmtk
+
+logr = logging.getLogger( __name__)
 
 
 __all__ = [
@@ -32,20 +36,41 @@ def go():
                 'manifest': { 'data_type': pymod_name },
                 'payload': pymod.as_dict(),
                 }
-            publish_data( data=data_to_publish, datatype=pymod_name )
+            outfn = write_to_local_file(
+                data=data_to_publish,
+                resource=mk_clean_resource( resource_definition ),
+                datatype=pymod_name
+                )
+            logr.info( f'Wrote {pymod_name} data to file {outfn}' )
+            upload_http(
+                data=data_to_publish,
+                about=mk_about( resource_definition ),
+                topic=pymod_name
+                )
+            logr.info( f'Published {pymod_name} data to http endpoint' )
 
 
-def publish_data( data: dict, datatype: string ) -> None:
-    filepath = write_to_local_file( data=data, datatype=datatype )
-    # upload_http( data )
+def mk_clean_resource( resource_def ):
+    about = mk_about( resource_def )
+    only_ascii = about.replace( ':', '-' )
+    return only_ascii
 
 
-def write_to_local_file( data: dict, datatype: string ) -> Path:
+def mk_about( resource_def ):
+    simple_chars = re.sub(
+        r"[^A-Za-z0-9.:_-]",
+        "",
+        str( resource_def )
+        )
+    return simple_chars
+
+
+def write_to_local_file( data: dict, resource: str, datatype: str) -> Path:
     # make output filename
     ts = int( time.time() )
     timestamp = datetime.datetime.fromtimestamp( ts, tz=datetime.timezone.utc )
     fn_suffix = timestamp.strftime( '%F_%T%z' )
-    outfile = lmtk.metadata.data_dir / f"{datatype}.{fn_suffix}"
+    outfile = lmtk.metadata.data_dir / f"{resource}-{datatype}.{fn_suffix}"
 
     # write data
     with outfile.open( mode='w', encoding='utf-8' ) as fh:
@@ -54,8 +79,17 @@ def write_to_local_file( data: dict, datatype: string ) -> Path:
     return outfile
 
 
-def upload_http( filename: Path ) -> None:
-    ''' Upload file data to a web API via HTTP.
+def upload_http( data: dict, about: str, topic: str ) -> None:
+    ''' Compress and upload json data to a web API via HTTP.
         See also: https://github.com/andylytical/jira-tools/blob/main/web_api.py
     '''
-    pass
+    # gzip compress the contents
+    gzdata = gzip.compress( json.dumps( data, default=str ).encode('utf-8') )
+
+    # pass it off to api_post
+    # params are values to add to the URL, like in a GET request
+    params = {
+        'about': about,
+        'topic': topic,
+        }
+    lmtk.http.api_post_gzip( data=gzdata, params=params )

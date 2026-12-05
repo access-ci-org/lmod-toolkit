@@ -44,7 +44,7 @@ def mk_config():
     if cfg_path.exists():
         raise UserWarning( f"ConfigFile '{cfg_path}' exists, refusing to overwrite" )
     # get module install dir
-    pkg_dir = lmtk.metadata.install_path
+    pkg_dir = lmtk.metadata.pkg_install_dir
     cfg_sample = pkg_dir / 'examples' / 'common.toml.sample'
     encoding='utf-8'
     sample_text = cfg_sample.read_text( encoding=encoding )
@@ -67,3 +67,7 @@ def iter_resources():
 
 def get_current_resource_definition():
     return module_resources['current_resource_definition']
+
+
+def __getattr__( name ):
+    return( get_config()[name] )

@@ -9,7 +9,13 @@ https://raw.githubusercontent.com/access-ci-org/lmod-toolkit/refs/heads/main/set
 * `~/lmod-toolkit/bin/mkcfg.sh`
 * Edit config file (from previous step)
 * `~/lmod-toolkit/bin/test.sh`
+* Add api token to .netrc
+  * machine opsapi3.access-ci.org
+  * account API_ACCESS_TOKEN
 * `~/lmod-toolkit/bin/publish.sh`
+
+## Alternate install methods
+* [Quickstart](utils/README.md)
 
 # Design
 Config holds a list of Resource Definitions to be reported on.

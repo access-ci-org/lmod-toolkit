@@ -30,7 +30,6 @@ keywords = [
 ]
 authors = [
   {name = "Andy Loftus", email = "aloftus@illinois.edu"},
-  {name = "Eric Blau", email = "blau@globus.org"},
 ]
 
 [project.urls]
