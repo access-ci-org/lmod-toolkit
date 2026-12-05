@@ -136,17 +136,10 @@ is_upgrade_allowed() {
 
 
 install_lmod_toolkit_prerelease() {
-  # installing from prerelease with uv is a two-step process:
-  # 1. install just lmod_toolkit from test.pypi ignoring dependencies
-  # 2. uv install just like normal
-  # Since lmod_toolkit is already installed, uv should install only the missing
-  # dependencies
-  # Note: uv gets dependencies from the version of lmod_toolkit on pypi, so
-  # this would miss a newly added dependency, but that's rare and only affects
-  # live development
   local -a _cli_opts
   _cli_opts+=(
     '--index' 'https://test.pypi.org/simple'
+    '--prerelease-package' 'lmod-toolkit=allow'
     '--no-deps'
   )
   is_upgrade_allowed && _cli_opts+=( '--upgrade' )
@@ -154,8 +147,6 @@ install_lmod_toolkit_prerelease() {
   # Install from test.pypi
   "${UV}" pip install "${_cli_opts[@]}" \
     lmod-toolkit"${LMTK_INSTALL_VERSION:+==$LMTK_INSTALL_VERSION}"
-  # # install dependencies from pypi
-  # "${UV}" pip install lmod-toolkit
   popd
 }
 
