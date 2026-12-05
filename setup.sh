@@ -135,17 +135,41 @@ is_upgrade_allowed() {
 }
 
 
+install_lmod_toolkit_prerelease() {
+  # installing from prerelease with uv is a two-step process:
+  # 1. download the wheel
+  # 2. install from the wheel file
+  # This works because the pkg itself is installed from the local file
+  # while dependencies are resolved/installed from pypi
+  local -a _cli_opts _tmpdir
+  _tmpdir=$( mktemp --directory )
+  _cli_opts+=(
+    '--default-index' 'https://test.pypi.org/simple'
+    '--no-deps'
+    '--directory' "${_tmpdir}"
+  )
+  # is_upgrade_allowed && _cli_opts+=( '--upgrade' )
+  pushd "${INSTALL_DIR}"
+  # Download the lmod-toolkit pkg
+  "${UV}" pip download \
+    lmod-toolkit"${LMTK_INSTALL_VERSION:+==$LMTK_INSTALL_VERSION}" \
+    "${_cli_opts[@]}"
+  # install the pkg (from the downloaded wheel)
+  # and it's dependencies will come from pypi
+  "${UV}" pip install "${_tmpdir}"/*.whl
+  popd
+  rm -rf "${_tmpdir}"
+}
+
+
 install_lmod_toolkit() {
   [[ $DEBUG -eq $YES ]] && set -x
   local -a _cli_opts
-  is_upgrade_allowed && {
-    _cli_opts+=( '--upgrade' )
-  }
   is_pre_release_allowed && {
-    export UV_INDEX=https://test.pypi.org/simple
-      _cli_opts+=( '--prerelease-package' 'lmod-toolkit=allow' )
+    install_lmod_toolkit_prerelease
+    return
   }
-  export UV_DEFAULT_INDEX=https://pypi.org/simple
+  is_upgrade_allowed && _cli_opts+=( '--upgrade' )
   pushd "${INSTALL_DIR}"
   "${UV}" pip install \
     "${_cli_opts[@]}" \
