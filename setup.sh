@@ -137,28 +137,26 @@ is_upgrade_allowed() {
 
 install_lmod_toolkit_prerelease() {
   # installing from prerelease with uv is a two-step process:
-  # 1. download the wheel
-  # 2. install from the wheel file
-  # This works because the pkg itself is installed from the local file
-  # while dependencies are resolved/installed from pypi
-  local -a _cli_opts _tmpdir
-  _tmpdir=$( mktemp --directory )
+  # 1. install just lmod_toolkit from test.pypi ignoring dependencies
+  # 2. uv install just like normal
+  # Since lmod_toolkit is already installed, uv should install only the missing
+  # dependencies
+  # Note: uv gets dependencies from the version of lmod_toolkit on pypi, so
+  # this would miss a newly added dependency, but that's rare and only affects
+  # live development
+  local -a _cli_opts
   _cli_opts+=(
-    '--default-index' 'https://test.pypi.org/simple'
+    '--index' 'https://test.pypi.org/simple'
     '--no-deps'
-    '--directory' "${_tmpdir}"
   )
-  # is_upgrade_allowed && _cli_opts+=( '--upgrade' )
+  is_upgrade_allowed && _cli_opts+=( '--upgrade' )
   pushd "${INSTALL_DIR}"
-  # Download the lmod-toolkit pkg
-  "${UV}" pip download \
-    lmod-toolkit"${LMTK_INSTALL_VERSION:+==$LMTK_INSTALL_VERSION}" \
-    "${_cli_opts[@]}"
-  # install the pkg (from the downloaded wheel)
-  # and it's dependencies will come from pypi
-  "${UV}" pip install "${_tmpdir}"/*.whl
+  # Install from test.pypi
+  "${UV}" pip install "${_cli_opts[@]}" \
+    lmod-toolkit"${LMTK_INSTALL_VERSION:+==$LMTK_INSTALL_VERSION}"
+  # # install dependencies from pypi
+  # "${UV}" pip install lmod-toolkit
   popd
-  rm -rf "${_tmpdir}"
 }
 
 
@@ -167,7 +165,6 @@ install_lmod_toolkit() {
   local -a _cli_opts
   is_pre_release_allowed && {
     install_lmod_toolkit_prerelease
-    return
   }
   is_upgrade_allowed && _cli_opts+=( '--upgrade' )
   pushd "${INSTALL_DIR}"
