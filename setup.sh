@@ -31,6 +31,9 @@ GREEN='\033[0;32m'
 RED='\033[0;31m'
 NC='\033[0m'  # No Color
 
+export UV_NO_CACHE=1
+export UV_MANAGED_PYTHON=1
+
 
 err() {
 	echo -e "${RED}✗ ERROR: $*${NC}"
@@ -83,8 +86,6 @@ mk_venv() {
   [[ $DEBUG -eq $YES ]] && set -x
   [[ -d "$VENV" ]] || {
     export UV_PYTHON_INSTALL_DIR="${UV_DIR}"/python
-    export UV_NO_CACHE=1
-    export UV_MANAGED_PYTHON=1
     # allow override python version
     [[ -n "${LMTK_UV_PYTHON}" ]] && UV_PYTHON="${LMTK_UV_PYTHON}"
     export UV_PYTHON
