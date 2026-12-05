@@ -1,28 +1,33 @@
 [[resources]]
-# name is one of:
-# + global_resource_id, defined in cider.access-ci.org
-# + global_group_id, defined in
-#     https://operations-api.access-ci.org/wh2/cider/v1/access-active-groups/
-# Required? YES
-# Data type: string
-name = 
+# MUST SPECIFY EXACTLY ONE OF info_resourceid OR info_groupid
 
-# type is one of: "global_resource_id", "global_group_id"
-# it is essentially telling where the "name" (above) came from
-# Required? YES
-# Data type: string
-type = 
+# Resource ID is the name defined in cider.access-ci.org
+# Specify info_resourceid to either override the defaults published for info_groupid
+# of if there is no data published for info_groupid
+# [REQUIRED] string: ( set ONLY ONE of info_resourceid" or "info_groupid" )
+info_resourceid = 
+
+# Group ID is the name defined at:
+# https://operations-api.access-ci.org/wh2/cider/v1/access-active-groups/
+# The info_groupid can be used to publish a set of default software modules
+# to be used for all the resources under said group
+# [REQUIRED] string: ( set ONLY ONE of "info_groupid" or "info_resourceid")
+#info_groupid =
 
 # Specify a custom module path to use instead of MODULEPATH environment variable
 # [OPTIONAL] string: same format and purpose of MODULEPATH
-# Required? No (defaults to MODULEPATH environment variable)
-# Data type: string
-modulepath =
+# module_path =
 
 
-# Can specify this multiple times
-# data for each unique resource_id OR group_id will be published in turn
+# Can specify multiple resources.
+# Data for each unique resourceid OR groupid will be published in turn.
 #[[resources]]
-#name =
-#type =
-#modulepath =
+#info_resourceid = "delta-gpu.ncsa.access-ci.org"
+#info_groupid =
+#module_path =
+
+
+# Details for the OPS API server
+[server]
+host = opsapi3.access-ci.org
+path = wh2/publish/v1/jsondocument/

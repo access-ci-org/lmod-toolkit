@@ -1,7 +1,7 @@
+import gzip
 import datetime
 import importlib
 import json
-# import requests
 import time
 
 from pathlib import Path
@@ -32,12 +32,12 @@ def go():
                 'manifest': { 'data_type': pymod_name },
                 'payload': pymod.as_dict(),
                 }
-            publish_data( data=data_to_publish, datatype=pymod_name )
-
-
-def publish_data( data: dict, datatype: string ) -> None:
-    filepath = write_to_local_file( data=data, datatype=datatype )
-    # upload_http( data )
+            write_to_local_file( data=data_to_publish, datatype=pymod_name )
+            upload_http(
+                data=data_to_publish,
+                about=str( resource_definition ),
+                topic=pymod_name
+                )
 
 
 def write_to_local_file( data: dict, datatype: string ) -> Path:
@@ -54,8 +54,17 @@ def write_to_local_file( data: dict, datatype: string ) -> Path:
     return outfile
 
 
-def upload_http( filename: Path ) -> None:
-    ''' Upload file data to a web API via HTTP.
+def upload_http( data: dict, about: str, topic: str ) -> None:
+    ''' Compress and upload json data to a web API via HTTP.
         See also: https://github.com/andylytical/jira-tools/blob/main/web_api.py
     '''
-    pass
+    # gzip compress the contents
+    gzdata = gzip.compress( data )
+
+    # pass it off to api_post
+    # params are values to add to the URL, like in a GET request
+    params = {
+        'about': about,
+        'topic': topic,
+        }
+    lmtk.http.api_post_gzip( data=gzdata, params=params )

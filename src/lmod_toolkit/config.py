@@ -67,3 +67,7 @@ def iter_resources():
 
 def get_current_resource_definition():
     return module_resources['current_resource_definition']
+
+
+def __getattr__( name ):
+    return( get_metadata()[name] )
