@@ -1,11 +1,14 @@
 import functools
 import importlib.metadata
 import json
+import logging
 import pprint
 
 from pathlib import Path
 
 import lmod_toolkit as lmtk
+
+logr = logging.getLogger( __name__ )
 
 __all__ = [
     'as_dict',

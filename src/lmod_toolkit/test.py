@@ -1,8 +1,12 @@
+import logging
 import pprint
+
 from textwrap import dedent
 from tomllib import TOMLDecodeError
 
 import lmod_toolkit as lmtk
+
+logr = logging.getLogger( __name__ )
 
 
 def lmtk_config_test():

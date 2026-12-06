@@ -2,4 +2,4 @@ from . import lmod_config, lmod_spider, lmod_ext_attrs, _version, metadata, test
 
 import logging
 
-logging.getLogger(__name__).addHandler(logging.NullHandler())
+logging.getLogger( __name__ ).addHandler(logging.NullHandler())

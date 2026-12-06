@@ -1,10 +1,13 @@
 import functools
 import json
+import logging
 import pprint
 import subprocess
 import sys
 
 from pathlib import Path
+
+logr = logging.getLogger( __name__ )
 
 __all__ = [
     'as_json',
@@ -20,7 +23,11 @@ def get_config():
         capture_output=True,  # Captures both stdout and stderr
         text=True             # Returns strings instead of bytes
     )
-    return json.loads( result.stderr )
+    # ignore startup cruft, json should be a single line at the end
+    last_line = result.stderr.splitlines()[-1]
+    logr.debug( f"module --config_json got '{last_line}'" )
+    return json.loads( last_line )
+
 
 
 @functools.cache

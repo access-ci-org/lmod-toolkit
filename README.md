@@ -2,16 +2,18 @@
 Tools for working with lmod
 
 ## Install
-* `curl -o lmtk-setup.sh
+* `curl -o ~/lmtk-setup.sh
 https://raw.githubusercontent.com/access-ci-org/lmod-toolkit/refs/heads/main/setup.sh
 `
-* `./lmtk-setup.sh`
+* `bash ~/lmtk-setup.sh`
 * `~/lmod-toolkit/bin/mkcfg.sh`
 * Edit config file (from previous step)
 * `~/lmod-toolkit/bin/test.sh`
 * Add api token to .netrc
-  * machine opsapi3.access-ci.org
-  * account API_ACCESS_TOKEN
+```
+machine opsapi3.access-ci.org
+account API_ACCESS_TOKEN
+```
 * `~/lmod-toolkit/bin/publish.sh`
 
 ## Alternate install methods

@@ -69,8 +69,8 @@ def write_to_local_file( data: dict, resource: str, datatype: str) -> Path:
     # make output filename
     ts = int( time.time() )
     timestamp = datetime.datetime.fromtimestamp( ts, tz=datetime.timezone.utc )
-    fn_suffix = timestamp.strftime( '%F_%T%z' )
-    outfile = lmtk.metadata.data_dir / f"{resource}-{datatype}.{fn_suffix}"
+    fn_ts = timestamp.strftime( '%F_%T%z' )
+    outfile = lmtk.metadata.data_dir / f"{fn_ts}.{resource}-{datatype}"
 
     # write data
     with outfile.open( mode='w', encoding='utf-8' ) as fh:

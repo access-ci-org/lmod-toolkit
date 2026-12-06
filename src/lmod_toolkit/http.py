@@ -7,7 +7,7 @@ import requests
 
 import lmod_toolkit as lmtk
 
-logr = logging.getLogger(__name__)
+logr = logging.getLogger( __name__ )
 
 
 @functools.cache

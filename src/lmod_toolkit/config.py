@@ -1,4 +1,5 @@
 import functools
+import logging
 import os
 import tomllib
 
@@ -7,6 +8,7 @@ from platformdirs import PlatformDirs
 
 import lmod_toolkit as lmtk
 
+logr = logging.getLogger( __name__ )
 
 __all__ = [
     'get_config_path',

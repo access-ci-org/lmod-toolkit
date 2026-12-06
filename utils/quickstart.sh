@@ -83,4 +83,4 @@ ${ACTION} bash "${LMTK_SETUP}"
 
 # validate install
 ${ACTION} "${VENV}"/bin/python --version
-${ACTION} "${INSTALL_DIR}"/uv/uv --directory "${INSTALL_DIR}" pip freeze
+${ACTION} "${LMTK_INSTALL_DIR}"/uv/uv --directory "${LMTK_INSTALL_DIR}" pip freeze

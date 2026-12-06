@@ -1,5 +1,6 @@
 import functools
 import json
+import logging
 import os
 import pprint
 import subprocess
@@ -8,6 +9,7 @@ from pathlib import Path
 
 import lmod_toolkit as lmtk
 
+logr = logging.getLogger( __name__ )
 
 __all__ = [
     'as_json',
