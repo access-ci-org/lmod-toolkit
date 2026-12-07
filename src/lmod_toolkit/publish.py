@@ -15,7 +15,7 @@ logr = logging.getLogger( __name__)
 
 
 __all__ = [
-    'get_resource_data',
+    'go',
 ]
 
 data_functions = [
@@ -25,6 +25,7 @@ data_functions = [
 
 
 def go():
+    args = lmtk.cli.get_args()
     lmtk_metadata = lmtk.metadata.as_dict()
     lmod_config_data = lmtk.lmod_config.as_dict()
     for resource_definition in lmtk.config.iter_resources():
@@ -42,12 +43,13 @@ def go():
                 datatype=pymod_name
                 )
             logr.info( f'Wrote {pymod_name} data to file {outfn}' )
-            upload_http(
-                data=data_to_publish,
-                about=mk_about( resource_definition ),
-                topic=pymod_name
-                )
-            logr.info( f'Published {pymod_name} data to http endpoint' )
+            if not args.dryrun:
+                upload_http(
+                    data=data_to_publish,
+                    about=mk_about( resource_definition ),
+                    topic=pymod_name
+                    )
+                logr.info( f'Published {pymod_name} data to http endpoint' )
 
 
 def mk_clean_resource( resource_def ):

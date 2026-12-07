@@ -47,6 +47,39 @@ LMTK_UV_URL="${URL_BASE}"/"${LMTK_GIT_BRANCH}"/utils/uv_installer.sh
 # LMTK_BIN="${LMTK_INSTALL_DIR}"/bin
 VENV="${LMTK_INSTALL_DIR}"/.venv
 
+print_help() {
+  PRG=$( basename "$0" '.sh' )
+  cat <<ENDHERE
+  $0
+    Deploy, or re-deploy, lmod-toolkit.
+    A "re-deploy" does a "fresh install" by fully deleting anything in the
+    LMTK_INSTALL_DIR.
+  SYNOPSIS:
+    $PRG [OPTIONS]
+  OPTIONS:
+    -h|--help              This help message.
+    -n|--dryrun            Don't do anything, just show what cmds would have run.
+    -p|--pre|--prerelease  Install the latest pre-release version of lmod-toolkit.
+    -v|--version VERSION   Install a specific version of lmod-toolkit.
+    -b|--branch  BRANCH    Use setup scripts from this branch of lmod-toolkit.
+    -u|--update|--upgrade  Install the latest version of lmod-toolkit.
+  NOTES:
+    Adding the "upgrade" option makes this program non-destructive.
+    When run this way, LMTK_INSTALL_DIR remains intact and only the lmod-toolkit
+    python module is updated (and only if there is a new version available).
+ENDHERE
+}
+
+
+clean_old_install() {
+  echo 'cleanup any existing installs'
+  ${ACTION} rm -rf "${LMTK_INSTALL_DIR}"
+
+  echo 'rm local setup script'
+  ${ACTION} rm -f "${LMTK_SETUP}"
+}
+
+
 ###
 # MAIN
 ###
@@ -55,7 +88,11 @@ VENV="${LMTK_INSTALL_DIR}"/.venv
 ENDWHILE=0
 while [[ $# -gt 0 ]] && [[ $ENDWHILE -eq 0 ]] ; do
   case $1 in
-    -n|--dry-run)
+    -h|--help)
+      print_help
+      exit 0
+      ;;
+    -n|--dryrun)
       MANUAL=yes
       ;;
     -p|--pre|--prerelease)
@@ -66,10 +103,6 @@ while [[ $# -gt 0 ]] && [[ $ENDWHILE -eq 0 ]] ; do
       ;;
     -v|--version)
       LMTK_INSTALL_VERSION="$2"
-      shift
-      ;;
-    -b|--branch)
-      LMTK_GIT_BRANCH="$2"
       shift
       ;;
     -b|--branch)
@@ -101,11 +134,7 @@ fi
 
 echo 'Unless upgrade is specified, do a full clean & reinstall'
 if [[ -z "${LMTK_ALLOW_UPGRADE}" ]] ; then
-  echo 'cleanup any existing installs'
-  ${ACTION} rm -rf "${LMTK_INSTALL_DIR}"
-
-  echo 'rm local setup script'
-  ${ACTION} rm -f "${LMTK_SETUP}"
+  clean_old_install
 fi
 
 echo 'get new setup script (if needed)'

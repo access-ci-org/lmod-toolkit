@@ -1,13 +1,17 @@
 import argparse
 import functools
 import logging
-from logging.handlers import RotatingFileHandler
 from textwrap import dedent
 
-from .logging_config import configure_logging
 import lmod_toolkit as lmtk
+from .logging_config import configure_logging
 
 logr = logging.getLogger( __name__ )
+
+__all__ = [
+    'get_args',
+    'mkcfg',
+]
 
 
 @functools.cache
@@ -22,6 +26,15 @@ def get_args( params=None ):
     parser = argparse.ArgumentParser( **constructor_args )
     parser.add_argument( '-d', '--debug', action='store_true' )
     parser.add_argument( '-v', '--verbose', action='store_true' )
+    parser.add_argument( '-n', '--dryrun',
+        dest='dryrun',
+        action='store_true',
+        help=dedent( '''
+            Do not publish to API endpoint.
+            Local files will still be written to be available for inspection.
+            Only applies to the '--publish' action.
+            ''' ).strip( "\n" )
+        )
     action = parser.add_mutually_exclusive_group( required=True )
     action.add_argument( '--test',
         const='test',

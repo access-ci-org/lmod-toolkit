@@ -65,6 +65,14 @@ debug() {
 }
 
 
+clean_cache() {
+  # Ensure no cache's will interfere with setup
+  rm -rf "${HOME}"/.cache/uv
+  rm -rf "${HOME}"/.cache/pip
+  rm -rf "${HOME}"/.cache/lmod
+}
+
+
 install_uv() {
   [[ $DEBUG -eq $YES ]] && set -x
   [[ -f "${UV}" ]] || {
@@ -228,6 +236,8 @@ mk_custom_symlinks() {
 
 
 [[ $DEBUG -eq $YES ]] && set -x
+
+clean_cache
 
 install_uv
 
