@@ -14,7 +14,7 @@ https://raw.githubusercontent.com/access-ci-org/lmod-toolkit/refs/heads/main/set
 machine opsapi3.access-ci.org
 account API_ACCESS_TOKEN
 ```
-* `~/lmod-toolkit/bin/publish.sh`
+* `~/lmod-toolkit/bin/publish.sh --verbose`
 
 ## Alternate install methods
 * [Quickstart](utils/README.md)

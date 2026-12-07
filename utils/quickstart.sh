@@ -51,7 +51,39 @@ VENV="${LMTK_INSTALL_DIR}"/.venv
 # MAIN
 ###
 
-# make exports (used by setup script)
+# cmdline support for optional behavior
+ENDWHILE=0
+while [[ $# -gt 0 ]] && [[ $ENDWHILE -eq 0 ]] ; do
+  case $1 in
+    -n|--dry-run)
+      MANUAL=yes
+      ;;
+    -p|--pre|--prerelease)
+      LMTK_ALLOW_PRE_RELEASE=yes
+      ;;
+    -u|--update|--upgrade)
+      LMTK_ALLOW_UPGRADE=yes
+      ;;
+    -v|--version)
+      LMTK_INSTALL_VERSION="$2"
+      shift
+      ;;
+    -b|--branch)
+      LMTK_GIT_BRANCH="$2"
+      shift
+      ;;
+    -b|--branch)
+      LMTK_GIT_BRANCH="$2"
+      shift
+      ;;
+    --) ENDWHILE=1;;
+    -*) echo "Invalid option '$1'"; exit 1;;
+     *) ENDWHILE=1; break;;
+  esac
+  shift
+done
+
+echo 'MAKE EXPORTS (USED BY SETUP SCRIPT)'
 export LMTK_UV_URL
 export LMTK_INSTALL_DIR
 [[ -n "${LMTK_ALLOW_PRE_RELEASE}" ]] && export LMTK_ALLOW_PRE_RELEASE
@@ -59,7 +91,7 @@ export LMTK_INSTALL_DIR
 [[ -n "${LMTK_UV_PYTHON}" ]] && export LMTK_UV_PYTHON
 [[ -n "${LMTK_INSTALL_VERSION}" ]] && export LMTK_INSTALL_VERSION
 
-# set ACTION if doing manual run
+echo 'set ACTION if doing manual run'
 if [[ -n "${MANUAL}" ]] ; then
   ACTION=echo
   set +x
@@ -67,20 +99,20 @@ if [[ -n "${MANUAL}" ]] ; then
   echo '---------------------------------'
 fi
 
-# Unless upgrade is specified, do a full clean & reinstall
+echo 'Unless upgrade is specified, do a full clean & reinstall'
 if [[ -z "${LMTK_ALLOW_UPGRADE}" ]] ; then
-  # cleanup any existing installs
+  echo 'cleanup any existing installs'
   ${ACTION} rm -rf "${LMTK_INSTALL_DIR}"
 
-  # rm local setup script
+  echo 'rm local setup script'
   ${ACTION} rm -f "${LMTK_SETUP}"
 fi
 
-# get new setup script (if needed)
+echo 'get new setup script (if needed)'
 [[ -f "${LMTK_SETUP}" ]] || ${ACTION} curl -o "${LMTK_SETUP}" "${LMTK_SETUP_URL}"
-# run setup script
+echo 'run setup script'
 ${ACTION} bash "${LMTK_SETUP}"
 
-# validate install
+
 ${ACTION} "${VENV}"/bin/python --version
 ${ACTION} "${LMTK_INSTALL_DIR}"/uv/uv --directory "${LMTK_INSTALL_DIR}" pip freeze
